@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3NWXOVJg34kNFMtBgy/v9lsfWEPP1Oywj6OJP1oc6+0='; style-src 'sha256-nbcCvWRsTjn6wp9i1M9UB/GPTek7/mQ6hT1VjzA2Wtg='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+<!-- Refresh the CSP hashes after editing the script or style block. -->
+<title>Terminplaner Plus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#18273e;font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,92%);margin:auto}
+main{padding:clamp(14px,3vw,30px) 0}h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.04em}h2{font-size:21px;letter-spacing:-.02em}p,small,dt,footer{color:#52637a}
+article{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;margin-top:16px;align-items:start}
+section{min-width:0;background:white;border:1px solid #dfe4eb;border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:0 4px 12px #11234006}
+fieldset{padding:0;border:0;margin:0 0 14px;min-width:0}legend,label{font-weight:650;font-size:15px}legend{padding:0;margin-bottom:5px}
+.options{display:flex;background:#edf1f6;padding:4px;border-radius:12px}.options label{flex:1;text-align:center;position:relative;cursor:pointer}
+input[type=radio]{position:absolute;opacity:0}span{display:block;padding:8px 0;min-height:44px;border-radius:9px}
+:checked+span{background:white;color:#b72621;box-shadow:0 1px 5px #15243b25}:focus-visible+span{outline:2px solid #235997}
+input[type=date],button{display:block;width:100%;min-width:0;font:inherit;border-radius:10px;padding:8px 10px;margin:4px 0 12px;background:white;color:inherit;border:1px solid #bcc7d4;height:46px}
+button{background:#c82e27;color:white;border:0;font-weight:700;cursor:pointer;margin:14px 0 4px;display:flex;align-items:center;justify-content:center;gap:10px}
+button:hover{background:#ab211c}button:disabled{background:#758093;cursor:default}
+small{display:block;text-align:center;font-size:14px}#hint{font-size:15px}#error{color:#ad201a;font-weight:600}
+.top,li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+output{background:#e8eef6;padding:5px 12px;border-radius:20px;font-size:14px;font-weight:650}
+h3{margin:12px 0 0;font-size:18px}dl{font-size:15px;display:grid;grid-template-columns:auto 1fr;margin:10px 0;gap:4px 12px}dd{margin:0}
+ul{padding:0;margin:12px 0 0;max-height:300px;overflow:auto}li{padding:14px 0;border-top:1px solid #e1e6ed;font-size:15px;flex-wrap:wrap}li b{font-weight:650}li time{font-variant-numeric:tabular-nums;color:#465973}
+footer{margin-top:20px;font-size:14px;text-align:center}
+@media(max-width:740px){article{grid-template-columns:1fr;gap:12px}main{max-width:510px}li{font-size:14px}}
+input[type=number],input[type=text],input[type=time],textarea{display:block;width:100%;min-width:0;background:white;color:inherit;font:inherit;border:1px solid #bcc7d4;border-radius:10px;padding:8px 10px;min-height:44px;margin:3px 0 10px}
+textarea{resize:vertical}.times{display:grid;grid-template-columns:1fr 1fr;gap:14px}.times div{min-width:0}
+h3,dd,#description{overflow-wrap:anywhere;white-space:pre-wrap}
+#templates fieldset{margin:0}
+@media(min-width:741px){
+ article{grid-template-rows:auto 1fr}
+ #templates{grid-column:2;grid-row:1}
+ #details{grid-column:1;grid-row:1/3}
+ #preview{grid-column:2;grid-row:2;position:sticky;top:16px}
+}
+li{padding:0}li label{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;min-height:44px;cursor:pointer;flex-wrap:wrap}
+li time{margin-left:auto;font-weight:400}li input{accent-color:#b72621;width:20px;height:20px;margin:0}
+li:has(:not(:checked)[type=checkbox]) b{text-decoration:line-through;color:#687487}
+.week{margin:-6px 0 10px;text-align:left;color:#265485;font-weight:600}
+#all{background:white;color:#243955;border:1px solid #bdcad9;width:auto;font-size:14px;margin:0;height:auto;padding:10px 14px}
+#all:hover{background:#edf1f6}
+#all[hidden]{display:none}
+</style>
+<main><h1>Terminplaner Plus</h1><p>Diensttermine für DIVERA erstellen und als CSV herunterladen.</p>
+<article><section id="templates">
+<fieldset><legend>Vorlage aus Katensen</legend><div class="options">
+<label><input type="radio" name="mode" id="empty" checked><span>Empty</span></label>
+<label><input type="radio" name="mode" id="normal"><span>Allgemeiner</span></label>
+<label><input type="radio" name="mode" id="youth"><span>JFW</span></label></div></fieldset>
+</section><section id="details">
+<p id="filterNotice" role="status"></p>
+<label for="titleInput">Titel</label><input id="titleInput" type="text" required>
+<label for="themeInput">Thema</label><textarea rows="2" id="themeInput"></textarea>
+<label for="address">Adresse</label><input id="address" type="text">
+<label for="recipient">Empfänger</label><input id="recipient" type="text">
+<div class="times"><div><label for="from">Beginn</label><input type="time" id="from" required></div>
+<div><label for="to">Ende</label><input type="time" id="to" required></div></div>
+<label for="start" id="dateLabel">Datum</label><input id="start" type="date" required min="1000-01-01" max="9999-12-31">
+<fieldset><legend>Häufigkeit</legend><div class="options">
+<label><input type="radio" name="freq" id="once" checked><span>Einmalig</span></label>
+<label><input type="radio" name="freq" id="repeat"><span>Wiederkehrend</span></label></div></fieldset>
+<div id="endField" hidden>
+<fieldset><legend>Rhythmus</legend><div class="options">
+<label><input type="radio" name="pattern" id="alternate" checked><span>Abwechselnd</span></label>
+<label><input type="radio" name="pattern" id="fixed"><span>Regelmäßig</span></label>
+</div></fieldset>
+<div id="alternateFields">
+<div class="times">
+<div><label for="first">Zuerst (Tage)</label><input type="number" id="first" min="1" step="1" inputmode="numeric" required><small class="week" id="firstWeek"></small></div>
+<div><label for="second">Danach (Tage)</label><input type="number" id="second" min="1" step="1" inputmode="numeric" required><small class="week" id="secondWeek"></small></div>
+</div></div>
+<div id="fixedFields" hidden><label for="interval">Alle … Tage</label>
+<input type="number" id="interval" min="1" step="1" inputmode="numeric" required><small class="week" id="intervalWeek"></small></div>
+<label for="end">Enddatum (optional, einschließlich)</label>
+<p id="limit"></p>
+<input id="end" type="date" max="9999-12-31" aria-describedby="hint">
+</div>
+<p id="hint"></p><p id="error" role="alert"></p>
+</section>
+<section id="preview"><div class="top"><h2>Vorschau</h2><output id="count" aria-live="polite"></output></div>
+<h3 id="topic"></h3><p id="description"></p><dl><dt>Ort</dt><dd id="place"></dd><dt>Empfänger</dt><dd id="group"></dd></dl>
+<p id="previewNote"></p>
+<button id="all" hidden>Alle auswählen</button>
+<ul id="dates" aria-label="Termine"></ul><button id="save"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>CSV herunterladen</button><small id="file"></small></section></article>
+<footer>Die CSV wird direkt auf deinem Gerät erstellt. Jeder Download enthält nur die ausgewählten Termine.</footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const maxDays=55*7;
+function lastAllowed(start){
+ const last=new Date(start+'T00:00:00Z');
+ // The start date counts as day one.
+ last.setUTCDate(last.getUTCDate()+maxDays-1);
+ return last.getUTCFullYear()>9999?'9999-12-31':last.toISOString().slice(0,10);
+}
+function schedule(value,gaps,repeat,end){
+ const d=new Date(value+'T00:00:00Z'),dates=[];
+ const cutoff=new Date((end || value.slice(0,4)+'-12-31')+'T00:00:00Z');
+
+ while(d<=cutoff && dates.length<maxDays){
+  dates.push(new Date(d));
+  if(!repeat) break;
+  d.setUTCDate(d.getUTCDate()+gaps[(dates.length-1)%gaps.length]);
+ }
+ return dates;
+}
+const fields=['from','to','titleInput','themeInput','recipient','address'];
+const textFields=fields.slice(2);
+function cleanText(id,value){
+ const normalized=value.normalize('NFC').replace(/\r\n?/g,'\n').replace(/[^\S\n]/gu,' ');
+ const text=normalized.replace(/[^A-Za-zÄÖÜäöüßẞ0-9 \n\p{P}+=]/gu,'');
+ // Keep punctuation inside text, but strip spreadsheet formula prefixes.
+ return (id==='themeInput'?text:text.replace(/\n/g,' '))
+  .replace(/^([ \n]*)[=+@-][=+@ \n-]*/u,'$1');
+}
+function filterField(field){
+ const original=field.value;
+ const clean=cleanText(field.id,original);
+ if(clean===original) return;
+ const cursor=cleanText(field.id,original.slice(0,field.selectionStart)).length;
+ field.value=clean;
+ field.setSelectionRange(cursor,cursor);
+ el('filterNotice').textContent='Nicht erlaubte Zeichen oder Formelanfänge wurden entfernt oder ersetzt.';
+}
+const drafts=[
+ {values:fields.map(()=>''),fixed:true,interval:'',custom:['','']},
+ {values:['19:00','22:00','Allgemeiner Feuerwehrdienst','Feuerwehrdienst','Gruppe 1',''],fixed:false,interval:14},
+ {values:['17:30','19:00','Jugendfeuerwehr','Thema folgt','Jugendfeuerwehr Betreuer',''],fixed:true,interval:14}
+];
+let active=-1;
+let expandedSchedule=null;
+const excluded=drafts.map(()=>new Set());
+const weekFormat=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+function download(filename,data,type){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([data],{type}));
+ a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+
+function render(){
+ const r=el('repeat').checked,input=el('start');
+ const index=el('youth').checked?2:el('normal').checked?1:0;
+ if(active!==index){
+  if(active>=0) drafts[active].values=fields.map(id=>el(id).value);
+  active=index;
+  fields.forEach((id,i)=>el(id).value=drafts[index].values[i]);
+  const draft=drafts[index];
+  el('fixed').checked=draft.fixed;
+  el('alternate').checked=!draft.fixed;
+  el('interval').value=draft.interval;
+  if(draft.custom) [el('first').value,el('second').value]=draft.custom;
+ }
+ const draft=drafts[index];
+ draft.fixed=el('fixed').checked;
+ draft.interval=el('interval').value;
+ if(!draft.custom){
+  const friday=new Date(input.value+'T00:00:00Z').getUTCDay()===5;
+  el('first').value=friday?5:9;
+  el('second').value=friday?9:5;
+ }
+ el('fixedFields').hidden=!draft.fixed;
+ el('alternateFields').hidden=draft.fixed;
+ const gaps=(draft.fixed?['interval']:['first','second']).map(id=>Number(el(id).value));
+ const validGaps=gaps.every(n=>Number.isSafeInteger(n)&&n>0);
+ const next=new Date(input.value+'T00:00:00Z');
+ (draft.fixed?['interval']:['first','second']).forEach((id,i)=>{
+  next.setUTCDate(next.getUTCDate()+gaps[i]);
+  el(id+'Week').textContent=validGaps && Number.isFinite(+next)?weekFormat.format(next):'';
+ });
+ const [from,to,topic,desc,group,place]=fields.map(id=>{
+  const value=el(id).value;
+  return (textFields.includes(id)?cleanText(id,value):value).trim();
+ });
+ el('place').textContent=place;
+ const end=el('end');
+ el('endField').hidden=!r;
+ end.disabled=!r;
+ end.min=input.value;
+ end.max=input.validity.valid?lastAllowed(input.value):'9999-12-31';
+ el('limit').textContent=input.validity.valid
+  ?'Maximal 55 Wochen, bis einschließlich '+end.max.split('-').reverse().join('.')+'.'
+  :'Maximal 55 Wochen.';
+ let error='';
+ if(!input.validity.valid) error='Bitte wähle ein gültiges Datum.';
+ else if(r && end.validity.rangeUnderflow) error='Das Enddatum darf nicht vor dem Startdatum liegen.';
+ else if(r && end.validity.rangeOverflow) error='Bitte verkürze den Zeitraum auf höchstens 55 Wochen.';
+ else if(r && !end.validity.valid) error='Bitte prüfe das Enddatum.';
+ else if(r && !validGaps) error='Bitte gib als Abstand ganze Zahlen ab 1 Tag ein.';
+ else if(!topic) error='Bitte gib einen Titel ein.';
+ else if(!from || !to || to<=from) error='Bitte wähle eine Endzeit nach dem Beginn.';
+ const dates=error?[]:schedule(input.value,gaps,r,r?end.value:'');
+ let filename='';
+ el('dateLabel').textContent=r?'Startdatum':'Datum';
+ el('hint').textContent=!r?'Ein Termin am gewählten Datum.':
+  (!validGaps?'':draft.fixed?'Der Abstand bleibt immer gleich.':'Die beiden Abstände wiederholen sich im Wechsel.')+
+  (end.value?'':' Ohne Enddatum endet die Serie zum Jahresende.');
+ el('error').textContent=input.value || input.validity.badInput ? error : '';
+ el('topic').textContent=topic;el('description').textContent=desc;el('group').textContent=group;
+ const omitted=excluded[index];
+ const scheduleKey=[index,input.value,end.value,r,...gaps].join('|');
+ if(expandedSchedule!==scheduleKey) expandedSchedule=null;
+ const compact=r && gaps.some(n=>n<3) && dates.length>1 && !expandedSchedule;
+ const visible=compact?Math.min(3,dates.length-1):dates.length;
+ el('previewNote').textContent=!input.value?'Bitte wähle ein Datum für die Vorschau.':compact
+  ?'Kurzvorschau: '+visible+' von '+dates.length+' Terminen sichtbar. Die CSV enthält alle ausgewählten Termine, auch die ausgeblendeten. Die vollständige Liste erscheint beim Download.'
+  :'Nur angehakte Termine kommen in die CSV.';
+ const entries=[];
+ el('dates').replaceChildren();
+ function updateCount(){
+  const selected=entries.filter(item=>!omitted.has(item.key));
+  const n=selected.length;
+  filename=n?selected[0].key+'_'+selected[n-1].key+'_events.csv':'';
+  el('file').textContent=filename;
+  el('count').textContent=n+' von '+entries.length;
+  el('save').disabled=!n;
+  el('all').hidden=n===entries.length;
+ }
+ for(const d of dates){
+  const key=d.toISOString().slice(0,10);
+  const day=[pad(d.getUTCDate()),pad(d.getUTCMonth()+1),d.getUTCFullYear()].join('.');
+  const weekday=['So','Mo','Di','Mi','Do','Fr','Sa'][d.getUTCDay()];
+  const entry={key,row:[day+' '+from,day+' '+to,topic,desc,place,group]};
+  entries.push(entry);
+  if(entries.length>visible) continue;
+  const li=document.createElement('li'),label=document.createElement('label');
+  const box=document.createElement('input'),date=document.createElement('b'),time=document.createElement('time');
+  box.type='checkbox';
+  box.checked=!omitted.has(key);
+  box.onchange=()=>{
+   if(box.checked) omitted.delete(key); else omitted.add(key);
+   updateCount();
+  };
+  date.textContent=weekday+', '+day;
+  time.textContent=from+' – '+to+' Uhr';
+  label.append(box,date,time);li.append(label);el('dates').append(li);
+  entry.box=box;
+ }
+ el('all').onclick=()=>{
+  for(const {box,key} of entries){if(box) box.checked=true;omitted.delete(key)}
+  updateCount();
+ };
+ updateCount();
+ el('save').onclick=()=>{
+  const rows=[['Begin','Ende','Thema','Text','Ort','Empfänger'],
+   ...entries.filter(item=>!omitted.has(item.key)).map(item=>item.row)];
+  const csv=rows.map(row=>row.map(v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\r\n')+'\r\n';
+  download(filename,csv,'text/csv;charset=utf-8');
+  if(compact){expandedSchedule=scheduleKey;render()}
+ };
+}
+function handleInput(event){
+ if(event.isComposing || event.target.type==='checkbox') return;
+ el('filterNotice').textContent='';
+ if(textFields.includes(event.target.id)) filterField(event.target);
+ if(['first','second'].includes(event.target.id)){
+  drafts[active].custom=[el('first').value,el('second').value];
+ }
+ render();
+}
+document.addEventListener('input',handleInput);
+document.addEventListener('compositionend',handleInput);
+render();
+</script></html>
